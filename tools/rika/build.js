@@ -14,6 +14,11 @@ var SUBJECTS = [
     units: [
       { title: '体内環境の維持と免疫', sub: '血液・自律神経・ホルモン・血糖・体温・腎臓・免疫', file: 'tainai' }
     ],
+    coming: [] },
+  { name: '生物基礎（２）', dir: 'seibutsu-kiso-2',
+    units: [
+      { title: '免疫のはたらき（適応免疫・免疫と病気）', sub: '適応免疫・免疫記憶・ワクチン・免疫と病気', file: 'menneki' }
+    ],
     coming: [] }
 ];
 

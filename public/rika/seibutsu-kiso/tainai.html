@@ -59,6 +59,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .point{border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--hl) 55%,var(--card))}
 .hint{color:var(--muted);font-size:.88rem}.cap{color:var(--muted);font-size:.9rem}
 .score{font-family:var(--font-head);font-size:2.4rem;font-weight:700;line-height:1.2}
+.wc{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}.wc summary{cursor:pointer;font-weight:700}.wa{margin-top:6px;color:var(--ink);font-weight:700}
 .miss-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .miss-list li{padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
 .rvs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
@@ -125,6 +126,8 @@ var D = {"key":"tainai","title":"体内環境の維持と免疫","sub":"血液�
   function clr(st) { return st.clear || CLEAR; }
   function exHtml(st) { return st.example ? '<div class="card ex"><p class="kicker">見本（先に1問、いっしょに解こう）</p><p class="q">' + t(st.example.p) + '</p><ol class="steps">' + st.example.steps.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('') + '</ol></div>' : ''; }
 
+  function cardsHtml(st) { return st.cards && st.cards.length ? '<div class="card"><p class="kicker">紙に書いて確認（テストは書いて答える形式です）</p><p>先に紙に答えを書いてから、問題文をおして答えを見よう。</p>' + st.cards.map(function (c) { return '<details class="wc"><summary>' + t(c[0]) + '</summary><div class="wa">' + t(c[1]) + '</div></details>'; }).join('') + '</div>' : ''; }
+
   function head() {
     return '<nav class="topnav" aria-label="サイト内の移動"><a href="../index.html">← 高校理科トップ</a></nav>' +
       '<header><p class="kicker">高校 ' + D.subject + '</p><h1>' + D.title + '</h1><p class="lead">' + D.lead + '</p></header>' + streakHtml();
@@ -171,13 +174,13 @@ var D = {"key":"tainai","title":"体内環境の維持と免疫","sub":"血液�
     var cleared = ok >= clr(st), hasNext = S.step + 1 < D.steps.length;
     var msg = ok === total ? 'ぜんぶ正解！' : cleared ? 'クリア！まちがえた問題だけ、見ておこう。' : 'もう少し。解説を読んで、もう一度やってみよう。';
     var list = misses.length ? '<h3>まちがえた問題</h3><ul class="miss-list">' + misses.map(function (q) { return '<li>' + t(q.p.split('<br>')[0]) + '<br>正しい答え：' + t(q.ch[q.ans].t) + '</li>'; }).join('') + '</ul>' : '';
-    return '<div class="card"><p class="kicker">' + st.title + '　けっか</p><p class="score">' + ok + ' / ' + total + '</p><p>' + msg + '</p>' + list + '</div>' +
+    return '<div class="card"><p class="kicker">' + st.title + '　けっか</p><p class="score">' + ok + ' / ' + total + '</p><p>' + msg + '</p>' + list + '</div>' + cardsHtml(st) +
       '<div class="row"><button class="btn sub" data-act="start">もういちど</button>' + (hasNext ? '<button class="btn" data-act="step" data-i="' + (S.step + 1) + '">次のステップへ</button>' : '') + '<button class="btn sub" data-act="list">一覧へ</button></div>';
   }
   function reviewView() {
     var secs = D.steps.map(function (st, si) {
       return '<details class="rvs" open><summary>ステップ' + (si + 1) + '　' + st.title + '（' + st.qs.length + '問）</summary><div class="stack">' +
-        '<p>' + t(st.intro) + '</p>' + (st.fig || '') + exHtml(st) + st.qs.map(function (q, qi) {
+        '<p>' + t(st.intro) + '</p>' + (st.fig || '') + exHtml(st) + cardsHtml(st) + st.qs.map(function (q, qi) {
           var ch = q.ch.map(function (c, i) { var ok = i === q.ans; return '<li class="' + (ok ? 'ok' : '') + '"><span class="rv-m">' + (ok ? '○' : '×') + '</span><div>' + t(c.t) + (ok ? '' : '<div class="rv-why">' + t(c.why) + '</div>') + '</div></li>'; }).join('');
           return '<div class="card rv"><div class="qno">問' + (qi + 1) + '</div><p class="q">' + t(q.p) + '</p>' + (q.fig || '') + '<ul class="rv-ch">' + ch + '</ul><ol class="steps">' + q.steps.map(function (x) { return '<li>' + t(x) + '</li>'; }).join('') + '</ol><div class="point"><b>ポイント</b>　' + t(q.point) + '</div></div>';
         }).join('') + '</div></details>';
